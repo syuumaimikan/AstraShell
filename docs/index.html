@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstraShell — a tiling desktop environment for Windows 11</title>
+<meta name="description" content="AstraShell is a single-executable desktop environment for Windows 11 written in Rust: tiling window management, status bar, launcher, file search, clipboard history, desktop widgets and Lua plugins.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232cd6c4'/></svg>">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="mark" aria-hidden="true"></div>
+    <h1>AstraShell</h1>
+    <p class="tagline">
+      A single-executable desktop environment for Windows&nbsp;11, written in Rust.
+      Tiling, a status bar, a launcher, clipboard history and desktop widgets —
+      one tray-resident process, live-reloading config.
+    </p>
+    <div class="cta">
+      <a class="button primary" href="https://github.com/yuang/AstraShell">Source on GitHub</a>
+      <a class="button" href="#install">Install</a>
+    </div>
+    <pre class="tree" aria-label="Module overview"><code>AstraShell.exe
+└── tray icon
+    ├── Window Manager      tiling, workspaces, hotkeys
+    ├── Status Bar          clock, CPU, RAM, disk, network
+    ├── Launcher            apps, files, commands, calculator
+    ├── File Search         filename index over your folders
+    ├── Clipboard           searchable, pinnable history
+    ├── Desktop Widgets     draggable, shader-backed
+    └── Plugins             Lua</code></pre>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#config">Configuration</a>
+    <a href="#theming">Theming</a>
+    <a href="#plugins">Plugins</a>
+    <a href="#desktop">Desktop</a>
+    <a href="#panels">Panels</a>
+    <a href="#fullscreen">Fullscreen</a>
+    <a href="#hotreload">Hot reload</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#limits">Limitations</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="features">
+  <h2>What it does</h2>
+  <p class="lede">
+    Every feature is a module with its own <code>start</code> / <code>stop</code> /
+    <code>reload</code> lifecycle. Toggle one from the tray and it takes effect
+    immediately — the process never restarts, and a module that fails to start is
+    contained rather than taking the shell down.
+  </p>
+
+  <div class="cards">
+    <article>
+      <h3>Window manager</h3>
+      <p>Tiles per display on a polling scan. Windows remember which monitor they
+      belong to; minimized ones keep their place, fullscreen ones are left alone.</p>
+      <p class="meta">Grid · BSP · Columns · Rows · Monocle · Stack · Floating</p>
+    </article>
+    <article>
+      <h3>Status bar</h3>
+      <p>Three zones of rounded chips. Click one and a panel drops out: a calendar,
+      a per-application volume mixer, or drive usage. Reserves its own strip so
+      tiled windows never sit under it.</p>
+      <p class="meta">Now playing with album art · non-activatable, non-draggable</p>
+    </article>
+    <article>
+      <h3>Launcher</h3>
+      <p>Fuzzy search over the Start Menu and the file index, with real shell icons,
+      highlighted matches and direct <kbd>Alt</kbd>+<kbd>N</kbd> activation.</p>
+      <p class="meta"><kbd>Alt</kbd>+<kbd>Space</kbd> · commands, calculator, web, plugins</p>
+    </article>
+    <article>
+      <h3>File search</h3>
+      <p>A directory walk into an in-memory index, built on a worker thread so
+      searching never blocks the UI.</p>
+      <p class="meta">400 000 entries by default</p>
+    </article>
+    <article>
+      <h3>Clipboard</h3>
+      <p>Text history polled through the Win32 clipboard sequence number. Pin what
+      you want to keep; the rest is trimmed.</p>
+      <p class="meta"><kbd>Alt</kbd>+<kbd>V</kbd></p>
+    </article>
+    <article>
+      <h3>Desktop widgets</h3>
+      <p>Borderless always-on-bottom panels you drag into place, plus wallpaper,
+      taskbar, desktop-icon and preset control from Settings — no code required.</p>
+      <p class="meta">clock · cpu · ram · sysinfo · notes · custom templates · plugins</p>
+    </article>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>Requires the MSVC Rust toolchain on Windows.</p>
+<pre><code>git clone https://github.com/yuang/AstraShell
+cd AstraShell
+cargo build --release</code></pre>
+  <p>
+    The binary lands at <code>target/release/AstraShell.exe</code>. Run it and it
+    goes straight to the tray; left-click the icon to open Settings, where every
+    module can be switched on.
+  </p>
+
+  <h3>Where things live</h3>
+  <p>On first run AstraShell writes its defaults to
+  <code>%APPDATA%\AstraShell\AstraShell\config\</code>:</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>astrashell.toml</code></td><td>All configuration</td></tr>
+      <tr><td><code>theme.css</code></td><td>CSS-like stylesheet</td></tr>
+      <tr><td><code>shaders/widget.glsl</code></td><td>Widget background shader</td></tr>
+      <tr><td><code>plugins/example/</code></td><td>Example Lua plugin</td></tr>
+      <tr><td><code>logs/</code></td><td>Daily rolling logs</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">
+    <strong>Portable mode:</strong> put an <code>astrashell.toml</code> next to
+    <code>AstraShell.exe</code> and that directory is used instead.
+  </p>
+</section>
+
+<section id="config">
+  <h2>Configuration</h2>
+  <p>
+    One TOML file, edited by hand or through the Settings window — both write the
+    same file, so they never disagree.
+  </p>
+<pre><code>[window_manager]
+enabled = true
+layout = "grid"         # grid | bsp | columns | rows | monocle | stack | floating
+gap = 8
+outer_gap = 8
+workspaces = 9
+exclude = ["AstraShell.exe", "explorer.exe"]
+poll_ms = 500
+
+[window_manager.hotkeys]
+focus_next = "Alt+KeyJ"
+focus_prev = "Alt+KeyK"
+cycle_layout = "Alt+KeyL"
+toggle_float = "Alt+KeyF"
+workspace_modifier = "Alt"
+send_modifier = "Alt+Shift"
+
+[bar]
+enabled = true
+position = "top"
+left   = ["layout", "workspaces", "active_window"]
+center = ["clock"]
+right  = ["media", "cpu", "ram", "disk", "network", "volume", "battery"]
+
+[launcher]
+enabled = true
+hotkey = "Alt+Space"</code></pre>
+
+  <h3>Default hotkeys</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>Alt</kbd>+<kbd>Space</kbd></td><td>Launcher</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Clipboard history</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>J</kbd> / <kbd>K</kbd></td><td>Focus next / previous window</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>L</kbd></td><td>Cycle layout</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>F</kbd></td><td>Toggle floating</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>1…9</kbd></td><td>Switch workspace</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1…9</kbd></td><td>Send window to workspace</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>.</kbd> / <kbd>,</kbd></td><td>Send window to next / previous display</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Launcher prefixes</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Prefix</th><th>Provider</th></tr></thead>
+    <tbody>
+      <tr><td><em>none</em></td><td>Applications, then indexed files</td></tr>
+      <tr><td><code>&gt;</code></td><td>Run a command through <code>cmd /C</code></td></tr>
+      <tr><td><code>=</code></td><td>Calculator — <code>+ - * / % ^</code> and parentheses</td></tr>
+      <tr><td><code>?</code></td><td>Web search</td></tr>
+      <tr><td><code>:</code></td><td>Plugin commands</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="theming">
+  <h2>Theming</h2>
+  <p>
+    <code>theme.css</code> is a small CSS subset: flat rules, <code>property:
+    value</code> declarations, and <code>#rgb</code> / <code>#rrggbbaa</code> /
+    <code>rgba()</code> colors. Save the file and the shell re-parses and repaints.
+  </p>
+<pre><code>.shell {
+    background: #1e1e2e;
+    foreground: #cdd6f4;
+    accent: #89b4fa;
+    font-size: 14px;
+}
+
+.status-bar {
+    height: 32px;
+    background: #181825ee;
+    backdrop-blur: true;
+}
+
+.window {
+    gap: 8px;        /* overrides the config's tiling gaps */
+    outer-gap: 8px;
+}</code></pre>
+  <p class="meta">
+    Selectors: <code>.shell</code>, <code>.status-bar</code>,
+    <code>.launcher</code>, <code>.widget</code>, <code>.window</code>.
+  </p>
+</section>
+
+<section id="plugins">
+  <h2>Plugins</h2>
+  <p>
+    Lua, via <code>mlua</code>. A plugin is a directory under <code>plugins/</code>
+    with a manifest and an entry script. Permissions are declared up front and
+    enforced when the plugin registers anything.
+  </p>
+<pre><code># plugins/example/plugin.toml
+name = "example"
+version = "0.1.0"
+entry = "main.lua"
+permissions = ["widget", "command"]</code></pre>
+<pre><code>-- plugins/example/main.lua
+astra.register_command("hello", "Say hello", function()
+    astra.log("hello from Lua")
+end)
+
+astra.register_widget("load", "System load", function()
+    local s = astra.state()
+    return string.format("CPU %.0f%% | RAM %.0f%%", s.cpu, s.memory)
+end)</code></pre>
+  <p>
+    Commands appear in the launcher under <code>:</code>. Widgets can be placed on
+    the bar or the desktop by their qualified id (<code>example.load</code>). A
+    plugin that throws is logged and disabled; the shell keeps running.
+  </p>
+</section>
+
+<section id="desktop">
+  <h2>Desktop control</h2>
+  <p>
+    Settings → Desktop reshapes Windows itself, with no config files and no
+    scripting.
+  </p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Wallpaper</td><td>Image, solid colour, gradient or a folder slideshow on a timer</td></tr>
+      <tr><td>Taskbar</td><td>Hide the Windows taskbar; always restored on exit</td></tr>
+      <tr><td>Desktop icons</td><td>Save the arrangement, restore it, or pack the icons into a grid</td></tr>
+      <tr><td>Presets</td><td>Name and switch between whole desktop configurations</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    Solid and gradient wallpapers are rendered to a PNG and handed to Windows,
+    because the desktop background only accepts an image file. Icon positions are
+    read and written through the desktop <code>SysListView32</code>; only
+    coordinates and names are touched.
+  </p>
+
+  <h3>Custom widgets</h3>
+  <p>The <code>custom</code> widget kind takes a template instead of code:</p>
+<pre><code>CPU {cpu}%  RAM {ram}%  ·  {time}</code></pre>
+  <p class="meta">
+    Placeholders: <code>{cpu}</code>, <code>{ram}</code>, <code>{workspace}</code>,
+    <code>{windows}</code>, <code>{window}</code>, <code>{time}</code>,
+    <code>{date}</code>. Anything richer is a Lua plugin widget.
+  </p>
+</section>
+
+<section id="panels">
+  <h2>Bar panels</h2>
+  <p>
+    Bar chips are not just readouts. Clicking one drops a panel below the bar;
+    clicking the same chip again, or pressing <kbd>Esc</kbd>, dismisses it.
+  </p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Chip</th><th>Panel</th></tr></thead>
+    <tbody>
+      <tr><td><code>clock</code></td><td>Month calendar with today highlighted</td></tr>
+      <tr><td><code>volume</code></td><td>Master volume plus a slider and mute button per application</td></tr>
+      <tr><td><code>disk</code></td><td>Usage bar per drive, with used / total</td></tr>
+      <tr><td><code>cpu</code>, <code>ram</code></td><td>CPU, memory and window counts</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    The volume panel is a real per-application mixer built on WASAPI audio
+    sessions — moving a slider changes that application's volume immediately,
+    exactly like the Windows mixer.
+  </p>
+</section>
+
+<section id="fullscreen">
+  <h2>Fullscreen and focus</h2>
+  <p>
+    A window covering its whole display is treated as fullscreen: the status bar
+    hides, the window is raised above every shell surface, and the tiler leaves
+    its geometry alone. When it exits fullscreen the bar comes back and the window
+    rejoins the layout.
+  </p>
+  <p>
+    Outside fullscreen the bar reserves its strip from each monitor's work area,
+    so tiled windows stop short of it and their title-bar controls stay reachable.
+    The bar window itself carries <code>WS_EX_NOACTIVATE</code> and
+    <code>WS_EX_TOOLWINDOW</code> and re-asserts its position every frame, so it
+    can neither steal focus nor be dragged away.
+  </p>
+</section>
+
+<section id="hotreload">
+  <h2>Hot reload</h2>
+  <p>A watcher on the data directory maps each change to a targeted reload.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Changed</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>astrashell.toml</code></td><td>Config re-read, modules reloaded, hotkeys rebound</td></tr>
+      <tr><td><code>*.css</code></td><td>Stylesheet re-parsed and repainted</td></tr>
+      <tr><td><code>shaders/*.glsl</code></td><td>Shader program dropped, recompiled next frame</td></tr>
+      <tr><td><code>plugins/**</code></td><td>Lua state rebuilt</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A shader that fails to compile logs its error and falls back to flat fill.</p>
+</section>
+
+<section id="architecture">
+  <h2>Architecture</h2>
+<pre><code>astra-core          no UI, no Win32
+├── config          typed TOML sections
+├── module          lifecycle trait + ids
+├── registry        config + observed module status
+├── event           in-process publish/subscribe bus
+├── state           shared snapshot (CPU, workspace, active window)
+├── theme           CSS-subset parser
+└── watcher         file changes → events
+
+astra-shell
+├── win32           window enumeration, DWM, clipboard
+├── features/       the seven modules
+├── gpu/            DWM effects, hot-reloading GLSL
+├── ui/             settings window and the borderless surfaces
+└── app             owns the modules, drives lifecycle, hosts the UI</code></pre>
+  <p>
+    One process, one event loop. The settings window is egui's root viewport; the
+    bar, launcher, clipboard popup and each widget are immediate viewports created
+    only while their module runs. Modules publish facts on the event bus rather
+    than calling each other.
+  </p>
+</section>
+
+<section id="limits">
+  <h2>Known limitations</h2>
+  <ul class="limits">
+    <li>Rendering uses wgpu on Vulkan. The D3D12 backend does not compile against
+    the current dependency graph, and the OpenGL backend could not produce a
+    transparent window on the test driver.</li>
+    <li>A vector scene editor, keyframe timeline, window-open animations and video
+    wallpapers are not implemented.</li>
+    <li>Backdrop blur and rounded corners use <code>DWMWA_SYSTEMBACKDROP_TYPE</code>,
+    which needs Windows 11 22H2 or newer. Older builds ignore it.</li>
+    <li>Locale changes apply to the settings UI immediately, but the tray menu is
+    rebuilt only at startup.</li>
+    <li>Desktop icon arrangement is not implemented; positioning icons in the
+    desktop <code>SysListView32</code> requires cross-process memory injection.</li>
+    <li>Bar panels close on <kbd>Esc</kbd> or by clicking their chip again. They do
+    not take focus, so clicking elsewhere does not dismiss them.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>AstraShell — MIT licensed. Built with Rust, egui, windows-rs and mlua.</p>
+  </div>
+</footer>
+
+</body>
+</html>

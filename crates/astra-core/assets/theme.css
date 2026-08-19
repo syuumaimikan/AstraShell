@@ -1,0 +1,61 @@
+/* AstraShell default theme. Edit and save: changes apply live. */
+
+.shell {
+    background: #1e1e2e;
+    foreground: #cdd6f4;
+    accent: #89b4fa;
+    muted: #7f849c;
+    font-size: 13px;
+    rounding: 8px;
+}
+
+/* Bar chips, workspace pills and the launcher search field. */
+.chip {
+    background: #ffffff14;
+    border: #ffffff1f;
+    rounding: 14px;
+}
+
+.status-bar {
+    height: 38px;
+    background: #1a1626f2;
+    foreground: #cdd6f4;
+    padding: 6px;
+    backdrop-blur: true;
+    rounding: 0px;
+}
+
+/* Panels that drop out of the bar: calendar, volume mixer, disk usage. */
+.panel {
+    background: #1e1e2ef2;
+    foreground: #cdd6f4;
+    rounding: 12px;
+    padding: 16px;
+    backdrop-blur: true;
+}
+
+.launcher {
+    width: 680px;
+    height: 460px;
+    background: #1e1e2ef7;
+    foreground: #cdd6f4;
+    rounding: 12px;
+    padding: 12px;
+    backdrop-blur: true;
+}
+
+.widget {
+    background: #1e1e2ecc;
+    foreground: #cdd6f4;
+    rounding: 12px;
+    opacity: 0.95;
+    padding: 12px;
+    backdrop-blur: true;
+}
+
+.window {
+    gap: 8px;
+    outer-gap: 8px;
+    border-radius: 8px;
+    opacity: 1.0;
+}

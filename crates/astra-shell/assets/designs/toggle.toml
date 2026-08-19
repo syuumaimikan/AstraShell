@@ -1,0 +1,38 @@
+# Toggle switch. Clicking flips the `toggle` source, and the knob is wired to
+# it, so the movement needs no keyframes.
+name = "Toggle"
+width = 220.0
+height = 120.0
+duration_ms = 0
+behavior = "toggle"
+background = "#00000000"
+
+[[parts]]
+name = "Track"
+shape = "rect"
+x = 10.0
+y = 30.0
+width = 200.0
+height = 60.0
+corner = 30.0
+color = "#313244"
+
+[[parts]]
+name = "Fill"
+shape = "rect"
+x = 10.0
+y = 30.0
+width = 200.0
+height = 60.0
+corner = 30.0
+color = "#89b4fa"
+wire = { source = "toggle", target = "opacity", from = 0.0, to = 1.0 }
+
+[[parts]]
+name = "Knob"
+shape = "ellipse"
+y = 35.0
+width = 50.0
+height = 50.0
+color = "#ffffff"
+wire = { source = "toggle", target = "x", from = 15.0, to = 155.0 }

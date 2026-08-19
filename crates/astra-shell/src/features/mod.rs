@@ -1,0 +1,11 @@
+pub mod bar;
+pub mod clipboard;
+pub mod launcher;
+pub mod layout;
+pub mod media;
+pub mod plugins;
+pub mod presets;
+pub mod search;
+pub mod wallpaper;
+pub mod widgets;
+pub mod window_manager;

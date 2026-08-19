@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/astra-core", "crates/astra-shell"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+directories = "5"
+parking_lot = "0.12"
+serde_json = "1"
+notify = "6"
+sysinfo = "0.32"
+global-hotkey = "0.6"
+mlua = { version = "0.10", features = ["lua54", "vendored"] }
+windows = "0.58"
+# Album art arrives as encoded JPEG/PNG bytes from the media session.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

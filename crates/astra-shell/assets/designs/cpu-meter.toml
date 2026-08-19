@@ -1,0 +1,39 @@
+# Meter. The bar's width is wired to CPU load and the label is filled in by the
+# shell's template placeholders.
+name = "CPU Meter"
+width = 240.0
+height = 90.0
+duration_ms = 0
+behavior = "none"
+background = "#1e1e2ecc"
+
+[[parts]]
+name = "Label"
+shape = "text"
+x = 16.0
+y = 14.0
+width = 208.0
+height = 24.0
+text = "CPU {cpu}%"
+font_size = 18.0
+color = "#cdd6f4"
+
+[[parts]]
+name = "Track"
+shape = "rect"
+x = 16.0
+y = 52.0
+width = 208.0
+height = 12.0
+corner = 6.0
+color = "#313244"
+
+[[parts]]
+name = "Bar"
+shape = "rect"
+x = 16.0
+y = 52.0
+height = 12.0
+corner = 6.0
+color = "#89b4fa"
+wire = { source = "cpu", target = "width", from = 0.0, to = 208.0 }

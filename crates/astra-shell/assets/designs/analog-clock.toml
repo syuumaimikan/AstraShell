@@ -1,0 +1,72 @@
+# Analog clock. The hands are plain rectangles whose rotation is wired to the
+# clock, so there is no animation timeline to run.
+name = "Analog Clock"
+width = 260.0
+height = 260.0
+duration_ms = 0
+behavior = "none"
+background = "#00000000"
+
+[[parts]]
+name = "Dial"
+shape = "ellipse"
+x = 10.0
+y = 10.0
+width = 240.0
+height = 240.0
+color = "#313244e6"
+
+[[parts]]
+name = "Ring"
+shape = "arc"
+x = 10.0
+y = 10.0
+width = 240.0
+height = 240.0
+color = "#585b70"
+corner = 3.0
+
+[[parts]]
+name = "HourHand"
+shape = "rect"
+x = 126.0
+y = 78.0
+width = 8.0
+height = 56.0
+corner = 4.0
+color = "#cdd6f4"
+pivot = [130.0, 130.0]
+wire = { source = "hours", target = "rotation", from = 0.0, to = 360.0 }
+
+[[parts]]
+name = "MinHand"
+shape = "rect"
+x = 127.0
+y = 55.0
+width = 6.0
+height = 80.0
+corner = 3.0
+color = "#a6adc8"
+pivot = [130.0, 130.0]
+wire = { source = "minutes", target = "rotation", from = 0.0, to = 360.0 }
+
+[[parts]]
+name = "SecHand"
+shape = "rect"
+x = 129.0
+y = 45.0
+width = 2.0
+height = 92.0
+corner = 1.0
+color = "#f38ba8"
+pivot = [130.0, 130.0]
+wire = { source = "seconds", target = "rotation", from = 0.0, to = 360.0 }
+
+[[parts]]
+name = "Center"
+shape = "ellipse"
+x = 124.0
+y = 124.0
+width = 12.0
+height = 12.0
+color = "#f38ba8"
